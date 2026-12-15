@@ -8,18 +8,18 @@
   <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body, html { width: 100%; height: 100%; overflow: hidden; background: #111; font-family: 'Segoe UI', sans-serif; color: #f0e6d2; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #111; font-family: 'Segoe UI', sans-serif; }
     #panorama { width: 100%; height: 100%; }
     .brand-badge {
       position: fixed; top: 20px; left: 20px; z-index: 10;
-      background: rgba(18, 18, 18, 0.88); border: 1px solid #c5a467;
+      background: rgba(18, 18, 18, 0.85); border: 1px solid #c5a467;
       padding: 10px 18px; color: #e5c98b; letter-spacing: 2px; font-size: 14px;
       backdrop-filter: blur(6px);
     }
     .nav-bar {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 10;
-      display: none; gap: 8px; flex-wrap: wrap; justify-content: center;
-      background: rgba(18, 18, 18, 0.88); padding: 10px 14px;
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+      background: rgba(18, 18, 18, 0.85); padding: 10px 14px;
       border: 1px solid rgba(197, 164, 103, 0.4); backdrop-filter: blur(8px);
     }
     .nav-btn {
@@ -30,45 +30,14 @@
     .nav-btn:hover, .nav-btn.active {
       background: #c5a467; color: #121212; font-weight: 600;
     }
-    /* Başlangıç Dosya Seçim Paneli */
-    #loader-overlay {
-      position: fixed; inset: 0; z-index: 20;
-      background: rgba(12, 12, 12, 0.94);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .loader-box {
-      background: #1a1a1a; border: 1px solid #c5a467;
-      padding: 32px 36px; max-width: 480px; width: 90%; text-align: center;
-    }
-    .loader-box h2 { color: #e5c98b; letter-spacing: 2px; margin-bottom: 12px; font-size: 18px; }
-    .loader-box p { font-size: 14px; line-height: 1.6; color: #ccc; margin-bottom: 22px; }
-    .upload-btn {
-      display: inline-block; background: #c5a467; color: #121212;
-      font-weight: 600; padding: 12px 24px; cursor: pointer; font-size: 14px;
-      border: none; letter-spacing: 0.5px;
-    }
-    .upload-btn:hover { background: #dfc084; }
-    input[type="file"] { display: none; }
-    .hint { margin-top: 14px; font-size: 12px; color: #888; }
   </style>
 </head>
 <body>
 
 <div class="brand-badge">TS FINE DINING — 360° SANAL TUR</div>
-
-<div id="loader-overlay">
-  <div class="loader-box">
-    <h2>TS FINE DINING — 360° TUR BAŞLATICI</h2>
-    <p>Tarayıcı güvenlik kısıtlamasını aşmak için klasördeki 5 panoramik görseli (<b>1_cephe.jpg</b> ... <b>5_mutfak.jpg</b>) topluca seçin:</p>
-    <label class="upload-btn" for="fileInput">5 Panoramik Görseli Seç</label>
-    <input type="file" id="fileInput" accept="image/*" multiple>
-    <div class="hint">İpucu: Klasör içindeyken Ctrl + A ile tüm görselleri tek seferde seçebilirsiniz.</div>
-  </div>
-</div>
-
 <div id="panorama"></div>
 
-<div class="nav-bar" id="navBar">
+<div class="nav-bar">
   <button class="nav-btn active" onclick="goScene('cephe', this)">1. Dış Cephe</button>
   <button class="nav-btn" onclick="goScene('karsilama', this)">2. Karşılama Holü</button>
   <button class="nav-btn" onclick="goScene('salon', this)">3. Yemek Salonu</button>
@@ -77,87 +46,66 @@
 </div>
 
 <script>
-  let viewer = null;
-
-  document.getElementById('fileInput').addEventListener('change', function(e) {
-    const files = Array.from(e.target.files);
-    if (files.length === 0) return;
-
-    // Dosyaları isimlerine göre sırala (1_cephe, 2_karsilama, 3_salon, 4_wc, 5_mutfak)
-    files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-
-    const urls = files.map(file => URL.createObjectURL(file));
-    const u1 = urls[0];
-    const u2 = urls[1] || urls[0];
-    const u3 = urls[2] || urls[0];
-    const u4 = urls[3] || urls[0];
-    const u5 = urls[4] || urls[0];
-
-    document.getElementById('loader-overlay').style.display = 'none';
-    document.getElementById('navBar').style.display = 'flex';
-
-    viewer = pannellum.viewer('panorama', {
-      "default": {
-        "firstScene": "cephe",
-        "autoLoad": true,
-        "sceneFadeDuration": 900,
-        "compass": false
+  const viewer = pannellum.viewer('panorama', {
+    "default": {
+      "firstScene": "cephe",
+      "autoLoad": true,
+      "sceneFadeDuration": 1000,
+      "compass": false
+    },
+    "scenes": {
+      "cephe": {
+        "title": "Dış Cephe ve Giriş Meydanı",
+        "type": "equirectangular",
+        "panorama": "1_cephe.jpg",
+        "hfov": 105,
+        "hotSpots": [
+          { "pitch": -2, "yaw": 0, "type": "scene", "text": "İçeri Gir: Karşılama Holü", "sceneId": "karsilama" }
+        ]
       },
-      "scenes": {
-        "cephe": {
-          "title": "Dış Cephe ve Giriş Meydanı",
-          "type": "equirectangular",
-          "panorama": u1,
-          "hfov": 105,
-          "hotSpots": [
-            { "pitch": -2, "yaw": 0, "type": "scene", "text": "İçeri Gir: Karşılama Holü", "sceneId": "karsilama" }
-          ]
-        },
-        "karsilama": {
-          "title": "Karşılama Holü",
-          "type": "equirectangular",
-          "panorama": u2,
-          "hfov": 105,
-          "hotSpots": [
-            { "pitch": -3, "yaw": -48, "type": "scene", "text": "Ana Yemek Salonuna Geç", "sceneId": "salon" },
-            { "pitch": -3, "yaw": 48, "type": "scene", "text": "Dış Cepheye Çık", "sceneId": "cephe" },
-            { "pitch": -2, "yaw": -105, "type": "scene", "text": "Islak Hacimler Koridoru", "sceneId": "wc" }
-          ]
-        },
-        "salon": {
-          "title": "Ana Yemek Salonu (Front of House)",
-          "type": "equirectangular",
-          "panorama": u3,
-          "hfov": 105,
-          "hotSpots": [
-            { "pitch": -2, "yaw": -155, "type": "scene", "text": "Karşılama Holüne Dön", "sceneId": "karsilama" },
-            { "pitch": -2, "yaw": 12, "type": "scene", "text": "Endüstriyel Mutfak", "sceneId": "mutfak" }
-          ]
-        },
-        "wc": {
-          "title": "Islak Hacimler ve Lavabo Alanı",
-          "type": "equirectangular",
-          "panorama": u4,
-          "hfov": 105,
-          "hotSpots": [
-            { "pitch": -2, "yaw": 95, "type": "scene", "text": "Karşılama Holüne Dön", "sceneId": "karsilama" }
-          ]
-        },
-        "mutfak": {
-          "title": "Endüstriyel Mutfak",
-          "type": "equirectangular",
-          "panorama": u5,
-          "hfov": 105,
-          "hotSpots": [
-            { "pitch": -2, "yaw": -45, "type": "scene", "text": "Yemek Salonuna Geç", "sceneId": "salon" }
-          ]
-        }
+      "karsilama": {
+        "title": "Karşılama Holü",
+        "type": "equirectangular",
+        "panorama": "2_karsilama.jpg",
+        "hfov": 105,
+        "hotSpots": [
+          { "pitch": -3, "yaw": -48, "type": "scene", "text": "Ana Yemek Salonuna Geç", "sceneId": "salon" },
+          { "pitch": -3, "yaw": 48, "type": "scene", "text": "Dış Cepheye Çık", "sceneId": "cephe" },
+          { "pitch": -2, "yaw": -105, "type": "scene", "text": "Islak Hacimler Koridoru", "sceneId": "wc" }
+        ]
+      },
+      "salon": {
+        "title": "Ana Yemek Salonu (Front of House)",
+        "type": "equirectangular",
+        "panorama": "3_salon.jpg",
+        "hfov": 105,
+        "hotSpots": [
+          { "pitch": -2, "yaw": -155, "type": "scene", "text": "Karşılama Holüne Dön", "sceneId": "karsilama" },
+          { "pitch": -2, "yaw": 12, "type": "scene", "text": "Endüstriyel Mutfak", "sceneId": "mutfak" }
+        ]
+      },
+      "wc": {
+        "title": "Islak Hacimler ve Lavabo Alanı",
+        "type": "equirectangular",
+        "panorama": "4_wc.jpg",
+        "hfov": 105,
+        "hotSpots": [
+          { "pitch": -2, "yaw": 95, "type": "scene", "text": "Karşılama Holüne Dön", "sceneId": "karsilama" }
+        ]
+      },
+      "mutfak": {
+        "title": "Endüstriyel Mutfak",
+        "type": "equirectangular",
+        "panorama": "5_mutfak.jpg",
+        "hfov": 105,
+        "hotSpots": [
+          { "pitch": -2, "yaw": -45, "type": "scene", "text": "Yemek Salonuna Geç", "sceneId": "salon" }
+        ]
       }
-    });
+    }
   });
 
   function goScene(sceneId, btn) {
-    if (!viewer) return;
     viewer.loadScene(sceneId);
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
